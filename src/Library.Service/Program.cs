@@ -1,5 +1,6 @@
 
 using Library.Service.Data;
+using Library.Service.Data.Seeding;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,7 +14,10 @@ var connectionString = builder.Configuration
         "Library database connection string is missing.");
 
 builder.Services.AddDbContext<LibraryDbContext>(options =>
-    options.UseSqlite(connectionString));
+    options.UseSqlite(connectionString).UseSeeding((context, _) =>
+    {
+        LibraryDataSeeder.Seed(context);
+    }));
 
 var app = builder.Build();
 
