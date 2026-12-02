@@ -1,5 +1,8 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Library.Api/Library.Api.csproj" />
+    <Project Path="src/Library.Contracts/Library.Contracts.csproj" />
+    <Project Path="src/Library.Service/Library.Service.csproj" />
     <Project Path="src/Library.Warmup/Library.Warmup.csproj" />
   </Folder>
   <Folder Name="/tests/">
