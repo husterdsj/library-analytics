@@ -12,16 +12,20 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 
-var grpcAddress = builder.Configuration
-    ["GrpcServices:LibraryAnalytics:Address"]
-    ?? throw new InvalidOperationException(
-        "Library analytics gRPC service address is missing.");
-
 builder.Services
-    .AddGrpcClient<LibraryAnalytics.LibraryAnalyticsClient>(options =>
-    {
-        options.Address = new Uri(grpcAddress);
-    });
+    .AddGrpcClient<LibraryAnalytics.LibraryAnalyticsClient>(
+        (services, options) =>
+        {
+            var configuration =
+                services.GetRequiredService<IConfiguration>();
+
+            var grpcAddress = configuration
+                ["GrpcServices:LibraryAnalytics:Address"]
+                ?? throw new InvalidOperationException(
+                    "Library analytics gRPC service address is missing.");
+
+            options.Address = new Uri(grpcAddress);
+        });
 
 builder.Services.AddScoped<ILibraryAnalyticsClient, LibraryAnalyticsClient>();
 
