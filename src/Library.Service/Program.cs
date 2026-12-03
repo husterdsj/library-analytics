@@ -1,6 +1,7 @@
 
 using Library.Service.Data;
 using Library.Service.Data.Seeding;
+using Library.Service.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,6 +19,8 @@ builder.Services.AddDbContext<LibraryDbContext>(options =>
     {
         LibraryDataSeeder.Seed(context);
     }));
+
+builder.Services.AddScoped<ILibraryAnalyticsService, LibraryAnalyticsService>();
 
 var app = builder.Build();
 
