@@ -94,13 +94,13 @@ Interactive API documentation is available at `/scalar/v1` in the Development en
 
 ## API Endpoints
 
-| Method | Endpoint |
-|---|---|
-| GET | `/api/books/most-borrowed?limit=10` |
-| GET | `/api/borrowers/most-active?from=2026-01-01&to=2026-03-31` |
-| QUERY | `/api/borrowers/most-active` |
-| GET | `/api/borrowers/1/reading-pace` |
-| GET | `/api/books/1/related-books?limit=10` |
+| Method | Endpoint                                                   |
+| ------ | ---------------------------------------------------------- |
+| GET    | `/api/books/most-borrowed?limit=10`                        |
+| GET    | `/api/borrowers/most-active?from=2026-01-01&to=2026-03-31` |
+| QUERY  | `/api/borrowers/most-active`                               |
+| GET    | `/api/borrowers/1/reading-pace`                            |
+| GET    | `/api/books/1/related-books?limit=10`                      |
 
 The QUERY endpoint accepts the date range and result limit through a JSON request body.
 
@@ -115,6 +115,33 @@ Example requests are available in the API project's `.http` file.
 
 Dates are interpreted using UTC. Ranking ties are resolved by entity identifiers. Reading pace assumes that the entire book is read during the borrowing period.
 
+## Sample Data
+
+The database is automatically populated with deterministic sample data when running the EF Core database update command.
+
+The dataset includes:
+
+- 6 books
+- 5 borrowers
+- 12 lending activities
+
+Lending activities cover January to March 2026 and include completed loans, active loans, repeated borrowing, overlapping borrowing periods and zero-duration loans.
+
+The dataset also includes a book and a borrower without lending history to demonstrate empty-result scenarios.
+
+### Expected Results
+
+| Scenario                            | Expected result                                                        |
+| ----------------------------------- | ---------------------------------------------------------------------- |
+| Most borrowed book                  | Clean Code — 4 borrowings                                              |
+| Most active borrower (Jan–Mar 2026) | Erik Andersson — 4 borrowings                                          |
+| Reading pace (Borrower ID 1)        | Approximately 44.08 pages/day                                          |
+| Related books (Book ID 1)           | The Pragmatic Programmer and Design Patterns — 2 shared borrowers each |
+| Related books (Book ID 6)           | Empty collection                                                       |
+| Reading pace (Borrower ID 5)        | Null reading pace                                                      |
+
+Seeding is idempotent, preventing duplicate seed records when database initialization is repeated.
+
 ## Warm-up Exercises
 
 All four introductory exercises are implemented in `Library.Warmup`.
@@ -127,12 +154,12 @@ dotnet run --project src/Library.Warmup
 
 The solution includes four categories of automated tests:
 
-| Category | Scope |
-|---|---|
-| Unit | Individual methods |
-| Integration | Business logic and SQLite queries |
-| Functional | REST and gRPC behaviour |
-| System | Complete REST-to-gRPC-to-database flows |
+| Category    | Scope                                   |
+| ----------- | --------------------------------------- |
+| Unit        | Individual methods                      |
+| Integration | Business logic and SQLite queries       |
+| Functional  | REST and gRPC behaviour                 |
+| System      | Complete REST-to-gRPC-to-database flows |
 
 Run all tests:
 
