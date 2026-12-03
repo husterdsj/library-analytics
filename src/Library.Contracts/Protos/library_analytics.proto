@@ -1,0 +1,88 @@
+syntax = "proto3";
+
+option csharp_namespace = "Library.Contracts";
+
+package library.analytics.v1;
+
+import "google/protobuf/timestamp.proto";
+
+service LibraryAnalytics {
+    rpc GetMostBorrowedBooks (MostBorrowedBooksRequest)
+        returns (MostBorrowedBooksResponse);
+
+    rpc GetMostActiveBorrowers (MostActiveBorrowersRequest)
+        returns (MostActiveBorrowersResponse);
+
+    rpc GetReadingPace (ReadingPaceRequest)
+        returns (ReadingPaceResponse);
+
+    rpc GetRelatedBooks (RelatedBooksRequest)
+        returns (RelatedBooksResponse);
+}
+
+// Most borrowed books
+
+message MostBorrowedBooksRequest {
+    int32 limit = 1;
+}
+
+message MostBorrowedBooksResponse {
+    repeated MostBorrowedBookItem books = 1;
+}
+
+message MostBorrowedBookItem {
+    int32 book_id = 1;
+    string title = 2;
+    string author = 3;
+    int32 borrow_count = 4;
+}
+
+// Most active borrowers
+
+message MostActiveBorrowersRequest {
+    google.protobuf.Timestamp from_inclusive = 1;
+    google.protobuf.Timestamp to_exclusive = 2;
+    int32 limit = 3;
+}
+
+message MostActiveBorrowersResponse {
+    repeated MostActiveBorrowerItem borrowers = 1;
+}
+
+message MostActiveBorrowerItem {
+    int32 borrower_id = 1;
+    string name = 2;
+    int32 borrow_count = 3;
+}
+
+// Reading pace
+
+message ReadingPaceRequest {
+    int32 borrower_id = 1;
+}
+
+message ReadingPaceResponse {
+    int32 borrower_id = 1;
+    optional double pages_per_day = 2;
+    int32 completed_lending_count = 3;
+    int64 total_pages = 4;
+    double total_reading_days = 5;
+}
+
+// Related books
+
+message RelatedBooksRequest {
+    int32 book_id = 1;
+    int32 limit = 2;
+}
+
+message RelatedBooksResponse {
+    repeated RelatedBookItem books = 1;
+}
+
+message RelatedBookItem {
+    int32 book_id = 1;
+    string title = 2;
+    string author = 3;
+    int32 shared_borrower_count = 4;
+}
