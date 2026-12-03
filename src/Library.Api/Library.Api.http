@@ -1,6 +1,68 @@
-@Library.Api_HostAddress = http://localhost:5240
+@baseUrl = https://localhost:7126
 
-GET {{Library.Api_HostAddress}}/weatherforecast/
+### Most borrowed books - default limit
+GET {{baseUrl}}/api/books/most-borrowed
 Accept: application/json
 
-###
+### Most borrowed books - custom limit
+GET {{baseUrl}}/api/books/most-borrowed?limit=3
+Accept: application/json
+
+### Related books
+GET {{baseUrl}}/api/books/1/related-books?limit=10
+Accept: application/json
+
+### Related books - no lending history
+GET {{baseUrl}}/api/books/6/related-books
+Accept: application/json
+
+### Most active borrowers - GET
+GET {{baseUrl}}/api/borrowers/most-active?from=2026-01-01&to=2026-03-31&limit=10
+Accept: application/json
+
+### Most active borrowers - QUERY
+QUERY {{baseUrl}}/api/borrowers/most-active
+Content-Type: application/json
+Accept: application/json
+
+{
+    "from": "2026-01-01",
+    "to": "2026-03-31",
+    "limit": 10
+}
+
+### Reading pace
+GET {{baseUrl}}/api/borrowers/1/reading-pace
+Accept: application/json
+
+### Reading pace - no lending history
+GET {{baseUrl}}/api/borrowers/5/reading-pace
+Accept: application/json
+
+### Invalid limit
+GET {{baseUrl}}/api/books/most-borrowed?limit=0
+Accept: application/json
+
+### Invalid book ID
+GET {{baseUrl}}/api/books/0/related-books
+Accept: application/json
+
+### Unknown book
+GET {{baseUrl}}/api/books/999/related-books
+Accept: application/json
+
+### Unknown borrower
+GET {{baseUrl}}/api/borrowers/999/reading-pace
+Accept: application/json
+
+### Invalid date range
+GET {{baseUrl}}/api/borrowers/most-active?from=2026-03-31&to=2026-01-01
+Accept: application/json
+
+### Missing date range
+GET {{baseUrl}}/api/borrowers/most-active
+Accept: application/json
+
+### OpenAPI specification
+GET {{baseUrl}}/openapi/v1.json
+Accept: application/json
