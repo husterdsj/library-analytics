@@ -2,6 +2,7 @@ using Grpc.Net.Client;
 using Library.Contracts;
 using Library.Service.Data;
 using Library.Service.Data.Seeding;
+using Library.Service.Grpc;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
@@ -15,7 +16,7 @@ namespace Library.IntegrationTests.Data;
 public class GrpcTestFixture : IDisposable
 {
     private readonly SqliteConnection _connection;
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly WebApplicationFactory<LibraryAnalyticsGrpcService> _factory;
     private readonly GrpcChannel _channel;
 
     public LibraryAnalytics.LibraryAnalyticsClient Client { get; }
@@ -25,7 +26,7 @@ public class GrpcTestFixture : IDisposable
         _connection = new SqliteConnection("Data Source=:memory:");
         _connection.Open();
 
-        _factory = new WebApplicationFactory<Program>()
+        _factory = new WebApplicationFactory<LibraryAnalyticsGrpcService>()
             .WithWebHostBuilder(builder =>
             {
                 builder.UseEnvironment("Testing");
