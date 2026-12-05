@@ -1,6 +1,6 @@
 ﻿using Library.Warmup;
 
-Console.WriteLine("Hello, World!");
+Console.WriteLine("Hello, Rebtel!");
 
 Console.WriteLine("1. Check if a Book ID is a Power of Two");
 Console.WriteLine(BookTasks.IsPowerOfTwo(16));

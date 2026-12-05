@@ -6,7 +6,7 @@ namespace Library.Warmup;
 public static class BookTasks
 {
     /// <summary>
-    /// chek if a given id is a power of 2
+    /// check if a given id is a power of 2
     /// </summary>
     /// <param name="bookingId">given id to evaluate</param>
     /// <returns>true if given id is a positive power of 2, otherwise false</returns>
