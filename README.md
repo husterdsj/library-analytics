@@ -13,26 +13,33 @@ The application provides insights into book borrowing patterns, borrower activit
 - OpenAPI / Scalar
 - xUnit / Moq
 - GitHub Actions
+- Aspire (local application orchestration)
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    Client[REST Client] -->|HTTP| API[Library.Api]
-    API -->|gRPC| Service[Library.Service]
+    Host[Library.AppHost] -. Orchestrates .-> API[Library.Api]
+    Host -. Orchestrates .-> Service[Library.Service]
+    Host --> Dashboard[Aspire Dashboard]
+    Client[REST Client] -->|HTTPS| API
+    API -->|gRPC| Service
     Service -->|EF Core| DB[(SQLite)]
-
     API -.-> Contracts[Library.Contracts]
     Service -.-> Contracts
 ```
 
 The REST API handles HTTP communication, request validation and error responses. The gRPC service handles business logic and database operations. Shared Protobuf contracts define communication between the two applications.
 
+
+Aspire AppHost provides local orchestration and dynamic endpoint configuration. Both applications can also run independently.
+
 ## Project Structure
 
 ```text
 src/
 ├── Library.Api
+├── Library.AppHost
 ├── Library.Contracts
 ├── Library.Service
 └── Library.Warmup
@@ -75,13 +82,27 @@ Database migrations and sample data seeding are included. No external database s
 dotnet dev-certs https --trust
 ```
 
-### Start the gRPC service
+### Run with Aspire (Recommended)
+
+Start both applications using a single command:
+
+```bash
+dotnet run --project src/Library.AppHost
+```
+
+Open the Aspire dashboard using the URL displayed in the terminal. Use the REST API HTTPS endpoint shown in the dashboard and append `/scalar/v1` to access interactive API documentation. Update the base URL in the example `.http` file if the allocated port differs from the standalone port.
+
+Press `Ctrl+C` to stop AppHost and its managed applications.
+
+### Run Independently (Alternative)
+
+Start the gRPC service:
 
 ```bash
 dotnet run --project src/Library.Service --launch-profile https
 ```
 
-### Start the REST API
+Start the REST API:
 
 In a separate terminal:
 
@@ -89,7 +110,7 @@ In a separate terminal:
 dotnet run --project src/Library.Api --launch-profile https
 ```
 
-Default development addresses:
+Default standalone development addresses:
 
 | Application | Address |
 |---|---|
@@ -239,6 +260,7 @@ GitHub Actions automatically restores, builds and tests the solution on Ubuntu a
 
 ## Design Decisions
 
+- **Local orchestration:** Aspire AppHost simplifies local startup and endpoint configuration without coupling the business logic to the orchestrator.
 - **SQLite:** Selected to simplify setup while retaining relational database behaviour and supporting EF Core migrations.
 - **Application boundaries:** REST communication, internal gRPC communication and business logic are separated to improve maintainability and testability.
 - **Shared contracts:** Protobuf provides strongly typed communication between the API and service applications.
@@ -335,42 +357,6 @@ Additional considerations:
 - Enhance structured logging with correlation identifiers.
 - Monitor request latency, error rates, database performance and message processing.
 - Establish performance baselines before introducing additional infrastructure.
-
-### Proposed Production Architecture
-
-The following diagram illustrates a potential evolution of the current architecture. Dashed components represent proposed improvements and are not part of the current implementation.
-
-```mermaid
-flowchart TD
-    Client[REST Client] --> Gateway[API Gateway / Load Balancer]
-    Gateway --> API[Library.Api Replicas]
-
-    API -->|gRPC| Service[Library.Service Replicas]
-
-    Service --> DB[(Relational Database)]
-    Service --> Cache[(Redis Cache)]
-    Service --> ReadModel[(Analytics Read Model)]
-
-    DB --> Outbox[Outbox Publisher]
-    Outbox --> Broker[Message Broker]
-
-    Broker --> Worker[Analytics Consumer]
-    Worker --> ReadModel
-    Worker -. Cache Invalidation .-> Cache
-
-    Broker --> DLQ[Dead Letter Queue]
-
-    API -. Telemetry .-> Observability[OpenTelemetry]
-    Service -. Telemetry .-> Observability
-    Worker -. Telemetry .-> Observability
-
-    classDef future stroke-dasharray:5 5
-    class Gateway,DB,Cache,Outbox,Broker,Worker,ReadModel,DLQ,Observability future
-```
-
-The existing API and service boundaries would be retained while introducing independent scaling, resilient communication and asynchronous analytics processing.
-
-These improvements have intentionally been left outside the current implementation to avoid introducing unnecessary complexity. Their adoption would depend on business requirements, workload characteristics, consistency expectations and operational needs.
 
 ## AI Assistance
 
